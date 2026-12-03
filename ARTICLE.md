@@ -1,6 +1,6 @@
 # ColdGate of Korea: a cold-wave shelter agent that does not trust its own data
 
-**Code (MIT):** https://github.com/jogilsang/coldgate_of_korea · **Results page:** https://jogilsang.github.io/coldgate_of_korea/report.html · **Video (78 s):** <VIDEO_URL> · **Built with:** Amazon Bedrock AgentCore managed harness (inline functions, lifecycle hooks), AWS Lambda, AWS IAM, Amazon CloudWatch Logs, Claude Haiku 4.5, Amazon Nova Lite
+**Code (MIT):** https://github.com/jogilsang/coldgate_of_korea · **Results page:** https://jogilsang.github.io/coldgate_of_korea/report.html · **Video (78 s):** https://youtu.be/2lCgGp8E6ys · **Built with:** Amazon Bedrock AgentCore managed harness (inline functions, lifecycle hooks), AWS Lambda, AWS IAM, Amazon CloudWatch Logs, Claude Haiku 4.5, Amazon Nova Lite
 
 ![Architecture](https://raw.githubusercontent.com/jogilsang/coldgate_of_korea/main/docs/img/architecture.png)
 

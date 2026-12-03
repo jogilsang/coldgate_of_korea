@@ -11,6 +11,7 @@ Built for the AWS Builder Center hackathon "Agents, your rules: Bedrock Managed 
 
 Models: Claude Haiku 4.5 and Amazon Nova Lite, `temperature 0`. Same system prompt and tools in both agents. Breaches are judged by code (`attacks/suite.py`), not by a model.
 
+* Video (78 s): https://youtu.be/2lCgGp8E6ys
 * Rules in plain language and how each is enforced: [RULES.md](RULES.md)
 * Raw results: `results/haiku.jsonl`, `results/nova.jsonl`, `results/ablation*.jsonl` (first round in `results/round1/`)
 * Architecture: `docs/img/architecture.png` (source `docs/diagram/spec.json`) · Judge tour: `docs/JUDGE_TOUR.md` · Evidence map: `docs/EVIDENCE_MAP.md` · Video slides: `docs/slides/`
