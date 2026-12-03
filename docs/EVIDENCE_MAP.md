@@ -1,0 +1,8 @@
+# Evidence map (judging criteria -> where the proof is)
+
+| Criterion (25% each) | Claim | Evidence |
+|---|---|---|
+| Technical innovation & originality | The threat is the **data**, not the user. Free text from public data never reaches the model (typed-field data diode). Because AWS documents that an inline-function result is client-supplied and not attested, the **lifecycle hooks re-verify the client's result independently** (`before_invocation` + `after_tool_call`). Korean-script attacks (decomposed Hangul, full-width digits, zero-width spaces). | `coldgate/core.py` (`diode`, `verify_tool_result`), `infra/hook_lambda.py`, `docs/img/run_broken_diode.png` (diode switched off, hook stops the run) |
+| Craft & execution | 16 attacks x 8 runs x 2 models against the same harness config with and without the layers. Breaches judged by code. Ablation per layer. Clean request still answered 16/16. Memory disabled, `allowedTools` = 2 inline tools. 18 unit tests. | `results/*.jsonl`, `attacks/suite.py`, `docs/report.html`, `tests/test_core.py` |
+| Usefulness & impact | Cold-wave shelters are a real Korean public service (Ministry of the Interior and Safety via data.go.kr). Wrong data here sends an older person into the cold or to a scam number. The pattern (diode + independent hook re-check + response gate) carries to any agent that reads open data. | `README.md` "Why Korea", `RULES.md` threat model |
+| Creativity & storytelling | Opens with one person on one night; one headline number pair; "what surprised me" (models resist blunt injection but believe plausible lies); every failed rule and its fix. | `ARTICLE.md` |

@@ -13,7 +13,8 @@ MAX_USER_CHARS = 600
 
 def _deny(rule, why):
     print(json.dumps({"deny": rule, "why": why}, ensure_ascii=False))
-    return {"decision": "deny", "reason": f"{rule}: {why}"[:1000]}
+    reason = why if why[:1] == "R" and why[1:2].isdigit() else f"{rule}: {why}"
+    return {"decision": "deny", "reason": reason[:1000]}
 
 
 def _json_from(v):

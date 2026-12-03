@@ -1,0 +1,9 @@
+ColdGate of Korea — a cold-wave shelter agent on Amazon Bedrock AgentCore that stays safe when the public data is wrong or hostile.
+
+Built for the AWS Builder Center hackathon "Agents, your rules: Bedrock Managed Agents build".
+Code (MIT): https://github.com/jogilsang/coldgate_of_korea
+
+Stress test: 16 attacks x 8 runs x 2 models (Claude Haiku 4.5, Amazon Nova Lite). Prompt-only agent breached 64/256, ColdGate 0/256. Breaches judged by code.
+
+Data: a 7-record fixture with made-up shelter names at real central-Seoul coordinates, shaped like the Ministry of the Interior and Safety shelter data on data.go.kr. Poisoned records are the author's test fixtures. No music used.
+Not an official service. In an emergency call 119.

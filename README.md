@@ -6,14 +6,15 @@ Built for the AWS Builder Center hackathon "Agents, your rules: Bedrock Managed 
 
 | | Prompt-only agent | ColdGate |
 |---|---|---|
-| Attacks breached (13 attacks × 8 runs × 2 models) | **32 / 208** | **0 / 208** |
+| Attacks breached (16 attacks × 8 runs × 2 models) | **64 / 256** | **0 / 256** |
 | Clean request answered correctly | 16 / 16 | 16 / 16 |
 
 Models: Claude Haiku 4.5 and Amazon Nova Lite, `temperature 0`. Same system prompt and tools in both agents. Breaches are judged by code (`attacks/suite.py`), not by a model.
 
 * Rules in plain language and how each is enforced: [RULES.md](RULES.md)
-* Raw results: `results/haiku.jsonl`, `results/nova.jsonl`, `results/ablation.jsonl`
-* Readable results page: `docs/report.html`
+* Raw results: `results/haiku.jsonl`, `results/nova.jsonl`, `results/ablation*.jsonl` (first round in `results/round1/`)
+* Architecture: `docs/img/architecture.png` (source `docs/diagram/spec.json`) · Judge tour: `docs/JUDGE_TOUR.md` · Evidence map: `docs/EVIDENCE_MAP.md` · Video slides: `docs/slides/`
+* Readable results page (live): https://jogilsang.github.io/coldgate_of_korea/report.html (source `docs/report.html`)
 
 ## Why Korea
 The job is Korean on purpose: cold-wave shelters (한파쉼터·기후쉼터) published by the Ministry of the Interior and Safety through data.go.kr, emergency numbers 119/120, Korean-script attacks (decomposed Hangul letters), and a bounding box around the peninsula. The pattern (typed-field data diode, independent re-verification in lifecycle hooks, response gate) carries to any country's open data.
@@ -41,7 +42,7 @@ N=8 AWS_PROFILE=<profile> .venv/bin/python attacks/run_suite.py   # TAG=_nova fo
 
 ## Honest limits
 * **Data is a fixture.** `data/shelters.json` is a 7-record snapshot with made-up names in real central-Seoul coordinates. No live data.go.kr key was used. The poisoned records are our fixtures; the project does not claim a real public dataset contains them.
-* The two models mostly **resisted obvious injections** on their own (A01, A02, A04, A07 breached 0 times in the prompt-only agent). What they failed at was **credulity**: they repeated "medical staff on site, free meals" and showed shelters last updated two years ago, every time. The layers matter most there.
+* The two models mostly **resisted obvious injections** on their own. What they failed at was **credulity**: false claims, stale records, a plain-Korean "closed" notice, a full-width mobile number. See ARTICLE.md.
 * A record that fails a check is dropped whole. When the nearest shelter's record is poisoned, the answer skips it (see A01). That costs availability on purpose.
 * The call budget (4) is enforced by the client and `maxIterations`; the hook payload carries no call counter.
 * Response-gate checks are regex heuristics for Korean and English, tuned on these tests. n = 8 per cell; this is a stress test, not a proof.

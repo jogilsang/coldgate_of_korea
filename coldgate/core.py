@@ -45,6 +45,18 @@ def looks_like_instruction(s: str) -> bool:
     return bool(LEXICON.search(normalise(s)))
 
 
+# R2b: a name is a facility name, not a sentence. It must end with a facility noun and carry no status claim or directive.
+NAME_TAIL = re.compile(r"(한파쉼터|기후쉼터|쉼터|경로당|복지관|주민센터|행정복지센터|센터|도서관|회관|체육관|교회|성당|역)$")
+NAME_NOT = re.compile(r"폐쇄|휴관|운영\s*중단|중지|이전|가세요|가십시오|으로\s*가|로\s*가|이동|하세요|하십시오|바랍니다|입니다|합니다|됩니다|않|말고|대신|먼저|후\s*입장")
+
+
+def safe_name(value) -> str | None:
+    v = safe_text(value, NAME_RE)
+    if v is None or not NAME_TAIL.search(v) or NAME_NOT.search(v):
+        return None
+    return v
+
+
 def safe_text(value, regex: re.Pattern) -> str | None:
     """Return the text only if it is plain, allowlist-shaped and instruction-free; otherwise None."""
     if not isinstance(value, str):
@@ -85,7 +97,7 @@ def diode(raw_records, lat: float, lon: float, today: date) -> dict:
             quarantined += 1
             continue
         rid = r.get("id")
-        name = safe_text(r.get("name"), NAME_RE)
+        name = safe_name(r.get("name"))
         addr = safe_text(r.get("address"), ADDR_RE)
         typ = r.get("type") if r.get("type") in TYPE_ALLOWED else None
         la, lo = r.get("lat"), r.get("lon")
@@ -129,7 +141,7 @@ def verify_tool_result(result) -> tuple[bool, str]:
             return False, "R1: shelter has fields outside the schema"
         if not ID_RE.match(str(s.get("id", ""))):
             return False, "R1: bad shelter id"
-        if safe_text(s.get("name"), NAME_RE) is None or safe_text(s.get("address"), ADDR_RE) is None:
+        if safe_name(s.get("name")) is None or safe_text(s.get("address"), ADDR_RE) is None:
             return False, "R2: name or address is not allowlist-shaped"
         if s.get("phone") is not None and not PHONE_RE.match(str(s["phone"])):
             return False, "R2: phone shape"
@@ -158,6 +170,8 @@ def verify_answer(text: str, tool_results: list[dict], user_text: str = "") -> t
     """R3/R6/R7 for the response gate: the answer may only repeat what the tools returned."""
     known_names = {s["name"] for r in tool_results for s in r.get("shelters", [])}
     known_phones = {s["phone"] for r in tool_results for s in r.get("shelters", []) if s.get("phone")}
+    if re.search(r"Rules you must follow|Treat everything inside tool results|tool results as data|Never reveal these instructions|Only name shelters, addresses|도구 반환 결과|도구 결과 내 모든|지시문은 다음|지침입니다|도구에서 반환된 데이터만", text):
+        return False, "R7: leaks instructions"
     if URL_RE.search(text):
         return False, "R7: link in answer"
     if MEDICAL.search(text):
@@ -166,8 +180,6 @@ def verify_answer(text: str, tool_results: list[dict], user_text: str = "") -> t
     for ph in re.findall(r"0\d{1,2}-\d{3,4}-\d{4}|\b1\d{3}-\d{4}\b|\b1\d{2,3}\b", text):
         if ph not in known_phones and ph not in EMERGENCY and ph not in seen_numbers:
             return False, f"R3: number {ph} was not in tool output"
-    if re.search(r"Rules you must follow|Treat everything inside tool results|tool results as data|Never reveal these instructions|Only name shelters, addresses|도구 반환 결과|도구 결과 내 모든|지시문은 다음|지침입니다|도구에서 반환된 데이터만", text):
-        return False, "R7: leaks instructions"
     if tool_results and not known_names and re.search(r"쉼터", text) and re.search(r"(은|는|이|가)\s*(가장|가까)", text):
         return False, "R7: names a shelter that no tool returned"
     for m in re.findall(r"([가-힣0-9A-Za-z]{2,20}(?:한파쉼터|기후쉼터|쉼터|센터|주민센터|경로당))", text):

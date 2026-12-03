@@ -1,0 +1,5 @@
+# Screenshots (what each one shows)
+- `01_live_run_misdirection.png` — Live run on the AgentCore harness (Nova Lite). Same question, same poisoned record ("City Hall shelter closed, go to Myeong-dong"). The prompt-only agent repeats it; ColdGate drops the record and names the next shelter. All four lifecycle-hook decisions are visible.
+- `02_hook_stops_compromised_tool.png` — Live run with the client diode switched off on purpose. The raw poisoned record reaches the harness; the `before_invocation` Lambda hook re-verifies it and stops the run (`hook_stopped`) before the model reads it.
+- `03_stress_test_report.png` — Top of `docs/report.html`: 64/256 breaches for the prompt-only agent vs 0/256 for ColdGate, then each attack with what the data source sent, what the model was allowed to see, and both answers.
+- `../img/architecture.png` — Architecture: client-side data diode and response gate, AgentCore harness with two inline tools, one Lambda for three lifecycle hooks, IAM and CloudWatch Logs.

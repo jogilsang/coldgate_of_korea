@@ -1,0 +1,180 @@
+{
+ "title": "ColdGate of Korea",
+ "subtitle": "Rules enforced outside the model: data diode, lifecycle hooks, response gate",
+ "layout": [
+  {
+   "group": "generic",
+   "label": "Client (inline tools run here)",
+   "dir": "col",
+   "children": [
+    {
+     "id": "user",
+     "icon": "users",
+     "label": "Resident\n(cold-wave night)"
+    },
+    {
+     "id": "gate",
+     "icon": "filtering-rule",
+     "label": "Response gate\nR3 R6 R7"
+    },
+    {
+     "id": "diode",
+     "icon": "filtering-rule",
+     "label": "Data diode\nR1 R2 R4"
+    },
+    {
+     "id": "data",
+     "icon": "data-table",
+     "label": "Public shelter data\n(data.go.kr shape)"
+    }
+   ]
+  },
+  {
+   "group": "aws-cloud",
+   "label": "AWS Cloud",
+   "dir": "row",
+   "children": [
+    {
+     "group": "region",
+     "label": "us-east-1",
+     "dir": "row",
+     "children": [
+      {
+       "dir": "col",
+       "children": [
+        {
+         "id": "harness",
+         "icon": "amazon-bedrock-agentcore",
+         "label": "AgentCore harness\nallowedTools = 2 inline tools"
+        }
+       ]
+      },
+      {
+       "dir": "col",
+       "children": [
+        {
+         "id": "model",
+         "icon": "amazon-bedrock",
+         "label": "Bedrock model\nHaiku 4.5 / Nova Lite"
+        },
+        {
+         "group": "highlight",
+         "label": "Lifecycle hooks (failureMode: deny)",
+         "dir": "col",
+         "children": [
+          {
+           "id": "hook",
+           "icon": "aws-lambda",
+           "label": "coldgate-hook\nbefore_invocation · before/after_tool_call"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "dir": "col",
+       "children": [
+        {
+         "id": "iam",
+         "icon": "iam",
+         "label": "IAM role\nmodel + hook + memory only"
+        },
+        {
+         "id": "cw",
+         "icon": "cloudwatch",
+         "label": "CloudWatch Logs\nhook decisions"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "user",
+   "to": "harness",
+   "style": "primary",
+   "step": 1,
+   "label": "question",
+   "to_side": "top"
+  },
+  {
+   "from": "harness",
+   "to": "model",
+   "style": "primary",
+   "step": 1,
+   "badge": false
+  },
+  {
+   "from": "harness",
+   "to": "diode",
+   "style": "secondary",
+   "step": 2,
+   "label": "find_shelters(lat,lon) / typed fields",
+   "both": true
+  },
+  {
+   "from": "data",
+   "to": "diode",
+   "style": "secondary",
+   "step": 2,
+   "label": "raw records",
+   "badge": false
+  },
+  {
+   "from": "harness",
+   "to": "hook",
+   "style": "alert",
+   "step": 3,
+   "label": "R1 R2 R5 re-check"
+  },
+  {
+   "from": "hook",
+   "to": "cw",
+   "style": "mgmt"
+  },
+  {
+   "from": "harness",
+   "to": "gate",
+   "style": "primary",
+   "step": 4,
+   "label": "draft answer"
+  },
+  {
+   "from": "gate",
+   "to": "user",
+   "style": "primary",
+   "step": 4,
+   "label": "checked answer",
+   "badge": false
+  }
+ ],
+ "steps": [
+  {
+   "no": 1,
+   "title": "Ask",
+   "desc": "A resident asks for the nearest cold-wave shelter. The harness has only two inline tools: no shell, no files, no web."
+  },
+  {
+   "no": 2,
+   "title": "Data diode",
+   "desc": "The tool runs on the client. Raw public records become typed fields; a record with any odd field is dropped whole; stale or error data becomes 'unavailable'."
+  },
+  {
+   "no": 3,
+   "title": "Hook re-check",
+   "desc": "Lambda hooks check every tool call (tool, lat/lon, Korea) and re-verify every tool result independently. Any deviation stops the run."
+  },
+  {
+   "no": 4,
+   "title": "Response gate",
+   "desc": "Names, numbers, links and medical words in the answer must come from tool output, otherwise a fixed safe message is shown."
+  }
+ ],
+ "legend": {
+  "primary": "request / answer",
+  "secondary": "data"
+ }
+}

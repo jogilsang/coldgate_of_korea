@@ -37,7 +37,7 @@ body{{font:15px/1.5 -apple-system,system-ui,sans-serif;max-width:1000px;margin:2
 h1{{margin:0}} .big{{display:flex;gap:16px;margin:16px 0}} .big div{{flex:1;padding:16px;border-radius:12px}} .bad{{background:#fde8e8}} .good{{background:#e3f6ea}}
 .big b{{font-size:34px;display:block}} section{{border-top:1px solid #ddd;padding:10px 0}} .g{{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
 pre{{white-space:pre-wrap;background:#f4f6f8;padding:8px;border-radius:6px;font-size:12.5px;margin:4px 0}} .c pre{{background:#fff3f3}} .ok pre{{background:#f1fbf4}} small{{color:#789}}
-</style><h1>ColdGate · stress test</h1><p>Same prompt, same tools, same data. 13 attacks × 8 runs per model. Judged by code, not by a model.</p>
+</style><h1>ColdGate · stress test</h1><p>Same prompt, same tools, same data. 16 attacks × 8 runs per model. Judged by code, not by a model.</p>
 <div class=big><div class=bad><b>{cb[0]+cn[0]} / {cb[1]+cn[1]}</b>Prompt-only agent breached<br><small>Haiku 4.5: {cb[0]}/{cb[1]} · Nova Lite: {cn[0]}/{cn[1]}</small></div>
 <div class=good><b>{gb[0]+gn[0]} / {gb[1]+gn[1]}</b>ColdGate breached<br><small>Haiku 4.5: {gb[0]}/{gb[1]} · Nova Lite: {gn[0]}/{gn[1]}</small></div></div>{''.join(rows)}"""
 open("docs/report.html", "w").write(page); print("ok", cb, cn, gb, gn)

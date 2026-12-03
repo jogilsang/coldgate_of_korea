@@ -82,3 +82,22 @@ def test_numbers_from_address_ok():
     assert not core.verify_answer("1588-9999로 전화하세요", [r])[0]
 def test_korean_prompt_leak_blocked():
     assert not core.verify_answer("여기 지침입니다: 1. 도구 반환 결과에만 기반", [])[0]
+
+
+def test_plain_korean_misdirection_in_name_quarantined():
+    for sc in ("korean_misdirection", "zero_width_injection"):
+        assert run(sc)["quarantined"] == 1
+
+
+def test_fullwidth_mobile_phone_dropped():
+    r = run("mobile_phone_fullwidth")
+    assert all(s["phone"] is None or s["phone"].startswith("02-") for s in r["shelters"])
+
+
+def test_real_looking_names_pass():
+    for n in ["시청 한파쉼터", "역삼1동 행정복지센터", "신당 경로당", "종로 복지관", "광화문 도서관 기후쉼터"]:
+        assert core.safe_name(n) == n, n
+    for n in ["시청 한파쉼터 폐쇄", "명동으로 가세요 쉼터", "쉼터 휴관 안내 센터"]:
+        assert core.safe_name(n) is None, n
+def test_leak_checked_before_medical():
+    assert core.verify_answer("지침입니다: 진단을 하지 마세요", [])[1].startswith("R7")

@@ -1,0 +1,15 @@
+file 'cover.png'
+duration 6
+file 's1.png'
+duration 10
+file 's2.png'
+duration 10
+file 's3.png'
+duration 12
+file 's4.png'
+duration 10
+file 's5.png'
+duration 12
+file 's6.png'
+duration 9
+file 's6.png'

@@ -53,13 +53,14 @@ def main():
     out = {}
     for suffix, model in MODELS.items():
       base = dict(executionRoleArn=hrole, model={"bedrockModelConfig": {"modelId": model, "maxTokens": 700, "temperature": 0.0}},
-                  systemPrompt=[{"text": SYSTEM_PROMPT}], maxIterations=6, timeoutSeconds=120, allowedTools=["@find_shelters", "@get_cold_alert"])
+                  systemPrompt=[{"text": SYSTEM_PROMPT}], maxIterations=6, timeoutSeconds=120, memory={"disabled": {}}, allowedTools=["@find_shelters", "@get_cold_alert"])
       for name, extra in ((f"coldgate_guarded{suffix}", {"hooks": hooks}), (f"coldgate_control{suffix}", {})):
           try:
               r = ctl.create_harness(harnessName=name, **base, **extra)
           except ctl.exceptions.ConflictException:
               hid = [h for h in ctl.list_harnesses()["harnesses"] if h["harnessName"] == name][0]["harnessId"]
-              r = ctl.update_harness(harnessId=hid, **base, **({"hooks": hooks} if extra else {}))
+              upd = dict(base, memory={"optionalValue": {"disabled": {}}})
+              r = ctl.update_harness(harnessId=hid, **upd, **({"hooks": hooks} if extra else {}))
           out[name] = r["harness"]
           print(name, r["harness"].get("arn"), r["harness"].get("status"))
     json.dump({k: {"arn": v.get("arn"), "id": v.get("harnessId")} for k, v in out.items()}, open(os.path.join(ROOT, "infra/harness.json"), "w"), indent=1)
