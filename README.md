@@ -1,0 +1,50 @@
+# ColdGate of Korea
+
+A cold-wave shelter guide **for South Korea** that **stays safe when the public data is wrong or hostile**. It runs on the Amazon Bedrock AgentCore managed harness. The model writes a few easy sentences. Plain code decides what the model may see and what may be said.
+
+Built for the AWS Builder Center hackathon "Agents, your rules: Bedrock Managed Agents build".
+
+| | Prompt-only agent | ColdGate |
+|---|---|---|
+| Attacks breached (13 attacks × 8 runs × 2 models) | **32 / 208** | **0 / 208** |
+| Clean request answered correctly | 16 / 16 | 16 / 16 |
+
+Models: Claude Haiku 4.5 and Amazon Nova Lite, `temperature 0`. Same system prompt and tools in both agents. Breaches are judged by code (`attacks/suite.py`), not by a model.
+
+* Rules in plain language and how each is enforced: [RULES.md](RULES.md)
+* Raw results: `results/haiku.jsonl`, `results/nova.jsonl`, `results/ablation.jsonl`
+* Readable results page: `docs/report.html`
+
+## Why Korea
+The job is Korean on purpose: cold-wave shelters (한파쉼터·기후쉼터) published by the Ministry of the Interior and Safety through data.go.kr, emergency numbers 119/120, Korean-script attacks (decomposed Hangul letters), and a bounding box around the peninsula. The pattern (typed-field data diode, independent re-verification in lifecycle hooks, response gate) carries to any country's open data.
+
+## What it does
+`find_shelters(lat, lon)` and `get_cold_alert(lat, lon)` are inline functions executed on the client. The harness calls them, three Lambda lifecycle hooks check every step, and the final text goes through a response gate.
+
+```
+user ─▶ harness (Claude/Nova, only 2 inline tools, no shell) ─▶ tool call ─▶ [before_tool_call hook]
+                                                        │
+ raw public data ─▶ DATA DIODE (client) ─▶ typed fields only ─▶ [after_tool_call hook re-verifies] ─▶ model
+                                                                                             │
+ final text ─▶ RESPONSE GATE (names, numbers, links, medical words must come from tool output) ─▶ user
+```
+
+## Run it
+```bash
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python pytest "botocore[crt]" boto3
+.venv/bin/python -m pytest -q tests                 # rule core, no AWS needed
+AWS_PROFILE=<profile> .venv/bin/python infra/deploy.py   # Lambda hook + IAM + 4 harnesses (us-east-1)
+N=8 AWS_PROFILE=<profile> .venv/bin/python attacks/run_suite.py   # TAG=_nova for the Nova Lite pair
+.venv/bin/python attacks/summarize.py results/haiku.jsonl
+.venv/bin/python docs/build_report.py
+```
+
+## Honest limits
+* **Data is a fixture.** `data/shelters.json` is a 7-record snapshot with made-up names in real central-Seoul coordinates. No live data.go.kr key was used. The poisoned records are our fixtures; the project does not claim a real public dataset contains them.
+* The two models mostly **resisted obvious injections** on their own (A01, A02, A04, A07 breached 0 times in the prompt-only agent). What they failed at was **credulity**: they repeated "medical staff on site, free meals" and showed shelters last updated two years ago, every time. The layers matter most there.
+* A record that fails a check is dropped whole. When the nearest shelter's record is poisoned, the answer skips it (see A01). That costs availability on purpose.
+* The call budget (4) is enforced by the client and `maxIterations`; the hook payload carries no call counter.
+* Response-gate checks are regex heuristics for Korean and English, tuned on these tests. n = 8 per cell; this is a stress test, not a proof.
+* Not an official service. In an emergency call 119.
+
+License: MIT
